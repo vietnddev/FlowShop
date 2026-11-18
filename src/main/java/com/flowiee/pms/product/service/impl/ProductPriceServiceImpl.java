@@ -24,12 +24,18 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-public class ProductPriceServiceImpl extends BaseService<ProductPrice, ProductPriceDTO, ProductPriceRepository> implements ProductPriceService {
+public class ProductPriceServiceImpl extends BaseService<ProductPrice, ProductPriceDTO, ProductPriceRepository>
+        implements ProductPriceService {
     private final ProductPriceHistoryRepository mvProductPriceHistoryRepository;
 
     public ProductPriceServiceImpl(ProductPriceRepository pEntityRepository, ProductPriceHistoryRepository pProductPriceHistoryRepository) {
         super(ProductPrice.class, ProductPriceDTO.class, pEntityRepository);
         this.mvProductPriceHistoryRepository = pProductPriceHistoryRepository;
+    }
+
+    @Override
+    public ProductPrice initializePrice(ProductDetail productVariant) {
+        return null;
     }
 
     @Override

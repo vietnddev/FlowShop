@@ -212,7 +212,8 @@ public class ProductImportServiceImpl extends BaseImportService {
                 lvPriceDto.setCostPrice(pv.getCostPrice());
 
                 ProductVariantDTO lvPvDto = new ProductVariantDTO();
-                lvPvDto.setProduct(new ProductDTO(productSaved.getId()));
+                //lvPvDto.setProduct(new ProductDTO(productSaved.getId()));
+                lvPvDto.setProductId(productSaved.getId());
                 lvPvDto.setColorId(pv.getColorId());
                 lvPvDto.setSizeId(pv.getSizeId());
                 lvPvDto.setFabricTypeId(pv.getFabricTypeId());

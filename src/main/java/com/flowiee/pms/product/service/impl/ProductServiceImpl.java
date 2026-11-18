@@ -1,7 +1,11 @@
 package com.flowiee.pms.product.service.impl;
 
 import com.flowiee.pms.order.enums.OrderStatus;
+import com.flowiee.pms.product.dto.*;
+import com.flowiee.pms.product.entity.ProductDetail;
 import com.flowiee.pms.product.enums.ProductStatus;
+import com.flowiee.pms.product.mapper.ProductInventoryConverter;
+import com.flowiee.pms.product.mapper.ProductVariantConvert;
 import com.flowiee.pms.product.service.*;
 import com.flowiee.pms.shared.base.BaseService;
 import com.flowiee.pms.shared.enums.*;
@@ -10,11 +14,10 @@ import com.flowiee.pms.shared.exception.BadRequestException;
 import com.flowiee.pms.shared.exception.DataInUseException;
 import com.flowiee.pms.shared.jpa.JpaHints;
 import com.flowiee.pms.shared.request.BaseParameter;
-import com.flowiee.pms.product.dto.ProductAttributeDTO;
-import com.flowiee.pms.product.dto.ProductPriceDTO;
-import com.flowiee.pms.product.dto.ProductVariantDTO;
 import com.flowiee.pms.product.model.ProductSearchRequest;
 import com.flowiee.pms.product.model.ProductSummaryModel;
+import com.flowiee.pms.shared.util.CoreUtils;
+import com.flowiee.pms.shared.util.SecurityUtils;
 import com.flowiee.pms.system.dto.CategoryDTO;
 import com.flowiee.pms.system.enums.CATEGORY;
 import com.flowiee.pms.system.service.SystemLogService;
@@ -22,7 +25,6 @@ import com.flowiee.pms.product.entity.Product;
 import com.flowiee.pms.product.entity.ProductDescription;
 import com.flowiee.pms.system.entity.Category;
 import com.flowiee.pms.media.entity.FileStorage;
-import com.flowiee.pms.product.model.ProductVariantSearchRequest;
 import com.flowiee.pms.product.model.ProductSummaryInfoModel;
 import com.flowiee.pms.product.repository.ProductDescriptionRepository;
 import com.flowiee.pms.product.repository.ProductDetailRepository;
@@ -31,7 +33,6 @@ import com.flowiee.pms.media.repository.FileStorageRepository;
 import com.flowiee.pms.system.service.CategoryService;
 import com.flowiee.pms.shared.util.ChangeLog;
 import com.flowiee.pms.shared.util.FileUtils;
-import com.flowiee.pms.product.dto.ProductDTO;
 import com.flowiee.pms.product.repository.ProductRepository;
 import com.flowiee.pms.product.mapper.ProductConvert;
 import javax.persistence.EntityGraph;
@@ -44,6 +45,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -60,8 +62,9 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
     private final SystemLogService mvSystemLogService;
     private final OrderRepository mvOrderRepository;
     private final CategoryService mvCategoryService;
+    private final ProductInventoryService productInventoryService;
 
-    public ProductServiceImpl(ProductRepository pProductRepository, ProductDescriptionRepository pProductDescriptionRepository, ProductAttributeService pProductAttributeService, ProductDetailRepository pProductDetailRepository, @Lazy ProductVariantService pProductVariantService, ProductHistoryService pProductHistoryService, FileStorageRepository pFileStorageRepository, ProductPriceService pProductPriceService, SystemLogService pSystemLogService, OrderRepository pOrderRepository, CategoryService pCategoryService) {
+    public ProductServiceImpl(ProductRepository pProductRepository, ProductDescriptionRepository pProductDescriptionRepository, ProductAttributeService pProductAttributeService, ProductDetailRepository pProductDetailRepository, @Lazy ProductVariantService pProductVariantService, ProductHistoryService pProductHistoryService, FileStorageRepository pFileStorageRepository, ProductPriceService pProductPriceService, SystemLogService pSystemLogService, OrderRepository pOrderRepository, CategoryService pCategoryService, ProductInventoryService productInventoryService) {
         super(Product.class, ProductDTO.class, pProductRepository);
         this.mvProductDescriptionRepository = pProductDescriptionRepository;
         this.mvProductAttributeService = pProductAttributeService;
@@ -73,6 +76,7 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
         this.mvSystemLogService = pSystemLogService;
         this.mvOrderRepository = pOrderRepository;
         this.mvCategoryService = pCategoryService;
+        this.productInventoryService = productInventoryService;
     }
 
     @Override
@@ -88,15 +92,10 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
         QueryBuilder<Product> lvQueryBuilder = buildSearchQuery(pRequest);
         EntityGraph<Product> lvEntityGraph = buildEntityGraph();
 
-        List<Product> lvResultList = executeQuery(lvQueryBuilder, lvEntityGraph, lvPageable);
+        List<Product> lvEntityList = executeQuery(lvQueryBuilder, lvEntityGraph, lvPageable);
         Long lvTotalRecords = lvQueryBuilder.buildCount();
 
-        //Convert to DTO
-        List<ProductDTO> lvResultListDto = super.convertDTOs(lvResultList);
-        for (ProductDTO productDTO : lvResultListDto) {
-            productDTO.setStatusCode(productDTO.getStatus().name());
-            productDTO.setStatusName(productDTO.getStatus().getLabel());
-        }
+        List<ProductDTO> lvResultListDto = ProductConvert.toDTOs(lvEntityList);
 
         if (pFullInformation) {// Default is true for list of products page
             setImages(lvResultListDto);
@@ -161,7 +160,8 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
         List<ProductSummaryModel> allSummaries = new ArrayList<>();
         for (int i = 0; i < productIds.size(); i += 500) {
             List<Long> batch = productIds.subList(i, Math.min(i + 500, productIds.size()));
-            allSummaries.addAll(mvEntityRepository.getSummariesQty(batch));
+            //allSummaries.addAll(mvEntityRepository.getSummariesQty(batch));
+            allSummaries.addAll(mvEntityRepository.getInventorySummaryByProductIds(batch));
         }
 
         return allSummaries.stream()
@@ -176,25 +176,38 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
         List<Long> lvProductIds = pProducts.stream().map(ProductDTO::getId).toList();
 
         List<FileStorage> lvImageList = new ArrayList<>();
-        int lvBatchSizeImage = 200; // Số lượng tối đa trong một truy vấn
+        int lvBatchSizeImage = 200;
+
         for (int i = 0; i < lvProductIds.size(); i += lvBatchSizeImage) {
-            List<Long> batch = new ArrayList<>(lvProductIds.subList(i, Math.min(i + lvBatchSizeImage, lvProductIds.size())));
-            lvImageList.addAll(mvFileStorageRepository.findProductImageActive(batch));
+            List<Long> batch = lvProductIds.subList(i, Math.min(i + lvBatchSizeImage, lvProductIds.size()));
+            lvImageList.addAll(mvFileStorageRepository.findProductImages(batch));
         }
 
-        //Map<productId, imageUrl>
-        Map<Long, String> imageMap = lvImageList.stream()
+        // Map<productId, List<ProductImageDTO>>
+        Map<Long, List<ProductImageDTO>> imageMap = lvImageList.stream()
                 .filter(img -> img.getProduct() != null)
-                .collect(Collectors.toMap(
+                .collect(Collectors.groupingBy(
                         img -> img.getProduct().getId(),
-                        img -> FileUtils.getImageUrl(img, true),
-                        (existing, replacement) -> existing // Tránh lỗi nếu có trùng key
+                        Collectors.mapping(img -> {
+                            return new ProductImageDTO(img.getId(), FileUtils.getImageUrl(img, true));
+                        }, Collectors.toList())
                 ));
 
-        pProducts.forEach(dto -> dto.setImageActive(imageMap.get(dto.getId())));
+        pProducts.forEach(dto -> {
+            List<ProductImageDTO> images = imageMap.get(dto.getId());
+            if (!CollectionUtils.isEmpty(images)) {
+                dto.setImages(images);
+                // Set image active (ảnh đầu tiên)
+                dto.setImageActive(images.get(0).getUrl());
+            }
+        });
     }
 
     private void setVariants(List<ProductDTO> pProducts) {
+        /*
+        * NEED TO BE REFACTORED
+        * */
+
         if (CollectionUtils.isEmpty(pProducts)) {
             return;
         }
@@ -218,16 +231,19 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
             int lvReservedQty = 0;
             int lvStorageQuantity = 0;
             int lvSoldQuantity = 0;
-            ProductStatus lvProductStatus = ProductStatus.INA;
+            //ProductStatus lvProductStatus = ProductStatus.INA;
             List<ProductVariantDTO> lvVariantList = new ArrayList<>();
-            List<ProductAttributeDTO> lvAttributeList = mvProductAttributeService.findAll(-1, -1, lvProduct.getId()).getContent();
+            //List<ProductAttributeDTO> lvAttributeList = mvProductAttributeService.findAll(-1, -1, lvProduct.getId()).getContent();
 
             for (ProductSummaryInfoModel v : lvVariants) {
-                lvStorageQuantity += v.getQuantity();
                 lvSoldQuantity += v.getSoldQty();
+
+                ProductDetail lvVariantEnt = mvProductVariantService.findEntById(v.getId(), true);
 
                 ProductVariantDTO lvVariantDto = new ProductVariantDTO();
                 lvVariantDto.setId(v.getId());
+                lvVariantDto.setSku(lvVariantEnt.getSku());
+                lvVariantDto.setBarcode(lvVariantEnt.getBarcode());
                 lvVariantDto.setVariantCode(v.getVariantCode());
                 lvVariantDto.setVariantName(v.getVariantName());
                 lvVariantDto.setFabricType(new CategoryDTO(v.getFabricTypeId(), v.getFabricTypeName()));
@@ -240,12 +256,18 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
                 lvReservedQty += lvVariantDto.getReservedQty();
                 lvVariantDto.setAvailableQty(lvVariantDto.getStorageQty() -  lvVariantDto.getReservedQty() - lvVariantDto.getDefectiveQty());
 
-                ProductPriceDTO lvPrice = mvProductPriceService.getPrices(lvVariantDto.getId());
-                lvVariantDto.setPrice(lvPrice);
+                //ProductPriceDTO lvPrice = mvProductPriceService.getPrices(lvVariantDto.getId());
+                //lvVariantDto.setPrice(lvPrice);
 
-                if (ProductStatus.ACT.equals(lvVariantDto.getStatus())) {
-                    lvProductStatus = ProductStatus.ACT;
-                }
+                //ProductInventoryDTO lvInventory = ProductInventoryConverter.toDto(productInventoryService.getByVariantId(lvVariantDto.getId()));
+                //lvVariantDto.setInventory(lvInventory);
+
+                //lvStorageQuantity += lvInventory.getOnHandQuantity();
+                lvStorageQuantity += 0;
+
+                //if (ProductStatus.ACT.equals(lvVariantDto.getStatus())) {
+                    //lvProductStatus = ProductStatus.ACT;
+                //}
 
                 lvVariantList.add(lvVariantDto);
             }
@@ -254,9 +276,9 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
             lvProduct.setSoldQty(lvSoldQuantity);
             lvProduct.setReservedQty(lvReservedQty);
             lvProduct.setVariants(lvVariantList);
-            lvProduct.setAttributes(lvAttributeList);
-            lvProduct.setStatusCode(lvProductStatus.name());
-            lvProduct.setStatusName(lvProductStatus.getLabel());
+            //lvProduct.setAttributes(lvAttributeList);
+            //lvProduct.setStatusCode(lvProductStatus.name());
+            //lvProduct.setStatusName(lvProductStatus.getLabel());
         }
     }
 
@@ -270,19 +292,51 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
     }
 
     @Override
-    public Product findEntById(Long entityId, boolean throwException) {
-        return super.findEntById(entityId, throwException);
-    }
+    public ProductDTO findById(Long productId, boolean pThrowException) {
+        Product lvEntity = super.findEntById(productId, pThrowException);
 
-    @Override
-    public ProductDTO findById(Long id, boolean pThrowException) {
-        ProductDTO lvDto = super.findDtoById(id, pThrowException);
-        if (lvDto != null) {
-            setImages(List.of(lvDto));
-            setVariants(List.of(lvDto));
+        Optional<ProductDescription> lvDescription = mvProductDescriptionRepository.findById(lvEntity.getId());
+        List<ProductAttributeDTO> lvAttributeList = mvProductAttributeService.findAll(-1, -1, lvEntity.getId()).getContent();
+        List<FileStorage> lvImages = mvFileStorageRepository.findProductImages(lvEntity.getId());
+        List<ProductDetail> lvVariants = lvEntity.getProductVariantList();
+        List<ProductVariantDTO> lvVariantDTOs = ProductVariantConvert.toDTOs(lvVariants);
+
+        ProductDTO lvProductDto = ProductConvert.toDto(lvEntity);
+        lvProductDto.setAttributes(lvAttributeList);
+        lvProductDto.setImages(ProductImageDTO.toDTOs(lvImages));
+        lvDescription.ifPresent(description -> lvProductDto.setDescription(description.getDescription()));
+
+        int stockQty = 0;
+        int defectiveQty = 0;
+        int reservedQty = 0;
+
+        for (ProductVariantDTO lvVariantDto : lvVariantDTOs) {
+            ProductPriceDTO lvPrice = mvProductPriceService.getPrices(lvVariantDto.getId());
+            ProductInventoryDTO lvInventory = ProductInventoryConverter.toDto(productInventoryService.getByVariantId(lvVariantDto.getId()));
+
+            int variantStockQty = lvInventory.getOnHandQuantity();
+            int variantReservedQty = lvInventory.getReservedQuantity();
+            int variantDefectiveQty = lvInventory.getDefectiveQuantity();
+
+            lvVariantDto.setAvailableQty(variantStockQty - variantReservedQty - variantDefectiveQty);
+
+            stockQty += variantStockQty;
+            reservedQty += variantReservedQty;
+            defectiveQty += variantDefectiveQty;
+
+            lvVariantDto.setProductId(lvProductDto.getId());
+            lvVariantDto.setPrice(lvPrice);
+            lvVariantDto.setInventory(lvInventory);
         }
 
-        return lvDto;
+        lvProductDto.setStockQty(stockQty);
+        lvProductDto.setReservedQty(reservedQty);
+        lvProductDto.setDefectiveQty(defectiveQty);
+        lvProductDto.setSoldQty(mvEntityRepository.getTotalSoldQuantity(lvProductDto.getId()));
+
+        lvProductDto.setVariants(lvVariantDTOs);
+
+        return lvProductDto;
     }
 
     @Transactional
@@ -301,7 +355,9 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
             lvProduct.setBrand(lvBrand);
             lvProduct.setProductType(lvProductType);
             lvProduct.setUnit(lvUnit);
-            lvProduct.setInternalNotes(pProduct.getInternalNotes());
+            lvProduct.setReleaseDate(pProduct.getReleaseDate());
+            lvProduct.setInternalNote(pProduct.getInternalNote());
+            lvProduct.setReturnPolicy(pProduct.getReturnPolicy());
             lvProduct.setStatus(pProduct.getStatus());
 
             Product lvProductSaved = mvEntityRepository.save(lvProduct);
@@ -336,6 +392,14 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
                 mvProductAttributeService.saveAll(lvProductSaved.getId(), lvAttributes);
             }
 
+            //Create description
+            if (!CoreUtils.isNullStr(pProduct.getDescription())) {
+                mvProductDescriptionRepository.save(ProductDescription.builder()
+                        .productId(lvProduct.getId())
+                        .description(CoreUtils.trim(pProduct.getDescription()))
+                        .build());
+            }
+
             mvSystemLogService.writeLogCreate(ACTION.PRO_PRD_C, MasterObject.Product, "Thêm mới sản phẩm", lvProductSaved.getProductName());
             log.info("Insert product success! {}", lvProductSaved);
             return ProductConvert.toDto(lvProductSaved);
@@ -354,21 +418,21 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
             throw new BadRequestException("Invalid product ID");
         }
 
-        Long lvProductTypeId = pProductDTO.getProductType().getId();
-        Long lvBrandId = pProductDTO.getBrand().getId();
-        Long lvUnitId = pProductDTO.getUnit().getId();
+        //Long lvProductTypeId = pProductDTO.getProductType().getId();
+        //Long lvBrandId = pProductDTO.getBrand().getId();
+        //Long lvUnitId = pProductDTO.getUnit().getId();
 
-        Category lvProductType = mvCategoryService.findEntById(lvProductTypeId, true);
-        Category lvBrand = mvCategoryService.findEntById(lvBrandId, true);
-        Category lvUnit = mvCategoryService.findEntById(lvUnitId, true);
+        //Category lvProductType = mvCategoryService.findEntById(lvProductTypeId, true);
+        //Category lvBrand = mvCategoryService.findEntById(lvBrandId, true);
+        //Category lvUnit = mvCategoryService.findEntById(lvUnitId, true);
 
         Product lvProduct = super.findEntById(productId, true);
         ChangeLog changeLog = new ChangeLog(ObjectUtils.clone(lvProduct));
 
         lvProduct.setProductName(pProductDTO.getProductName());
-        lvProduct.setProductType(lvProductType);
-        lvProduct.setBrand(lvBrand);
-        lvProduct.setUnit(lvUnit);
+        //lvProduct.setProductType(lvProductType);
+        //lvProduct.setBrand(lvBrand);
+        //lvProduct.setUnit(lvUnit);
         //lvProduct.setStatus(productDTO.getStatus());
         Product productUpdated = mvEntityRepository.save(lvProduct);
 
@@ -388,24 +452,17 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
     @Override
     public boolean delete(Long id) {
         try {
-            Product productToDelete = this.findEntById(id, true);
-            if (productInUse(productToDelete.getId())) {
+            Product lvProduct = this.findEntById(id, true);
+            if (hasBusinessTransaction(lvProduct.getId())) {
                 throw new DataInUseException(ErrorCode.ERROR_DATA_LOCKED.getDescription());
             }
-            mvEntityRepository.deleteById(productToDelete.getId());
-            mvSystemLogService.writeLogDelete(ACTION.PRO_PRD_D, MasterObject.Product, "Xóa sản phẩm", productToDelete.getProductName());
+            mvEntityRepository.softDelete(lvProduct.getId(), LocalDateTime.now(), SecurityUtils.getCurrentUser().getUsername());
+            mvSystemLogService.writeLogDelete(ACTION.PRO_PRD_D, MasterObject.Product, "Xóa sản phẩm", lvProduct.getProductName());
             log.info("Delete product success! productId={}", id);
             return true;
         } catch (RuntimeException ex) {
             throw new AppException("Delete product fail! productId=" + id, ex);
         }
-    }
-
-    private boolean productInUse(Long productId) throws RuntimeException {//Update later
-        return !mvProductVariantService.findAll(ProductVariantSearchRequest.builder()
-                .productId(productId)
-                .build()
-        ).getContent().isEmpty();
     }
 
     private int getReservedQuantityByVariantId(Long productVariantId) {
@@ -436,5 +493,12 @@ public class ProductServiceImpl extends BaseService<Product, ProductDTO, Product
     public String generateProductCode(Long pProductTypeId) {
         Category lvProductType = mvCategoryService.findEntById(pProductTypeId, true);
         return lvProductType.getCode() + (mvEntityRepository.countByProductType(pProductTypeId) + 1);
+    }
+
+    @Override
+    public boolean hasBusinessTransaction(Long productId) {
+        boolean hasOrderTransaction = mvEntityRepository.hasOrderTransaction(productId);
+        boolean hasInventoryMovement = mvEntityRepository.hasInventoryMovement(productId);
+        return hasOrderTransaction || hasInventoryMovement;
     }
 }

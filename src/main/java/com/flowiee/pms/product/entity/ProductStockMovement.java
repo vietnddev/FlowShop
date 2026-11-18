@@ -1,6 +1,5 @@
 package com.flowiee.pms.product.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.flowiee.pms.product.enums.StockMovementType;
 import com.flowiee.pms.product.enums.StockQuantityType;
 import com.flowiee.pms.shared.base.BaseEntity;

@@ -46,6 +46,17 @@ public interface FileStorageRepository extends JpaRepository<FileStorage, Long> 
     List<FileStorage> findProductImageActive(@Param("ids") List<Long> ids);
 
     @Query("from FileStorage f " +
+            "where f.isActive = true " +
+            "and f.product.id in (:ids) " +
+            "order by f.createdAt")
+    List<FileStorage> findProductImages(@Param("ids") List<Long> ids);
+
+    @Query("from FileStorage i " +
+           "where i.product.id = :productId " +
+           "    and (i.fileType = 'I' or i.fileType is null) order by i.createdAt")
+    List<FileStorage> findProductImages(@Param("productId") Long productId);
+
+    @Query("from FileStorage f " +
            "where f.isActive = true " +
            "and f.productDetail.id in (:ids) " +
            "order by f.createdAt")

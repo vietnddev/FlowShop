@@ -41,7 +41,7 @@ public class ProductPriceDTO implements Serializable {
         this.costPrice = costPrice;
     }
 
-    public static ProductPriceDTO toDTO(ProductPrice productPrice) {
+    public static ProductPriceDTO toDto(ProductPrice productPrice) {
         return ProductPriceDTO.builder()
                 //.retailPrice(productPrice.getRetailPrice())
                 //.retailPriceDiscount(productPrice.getRetailPriceDiscount())

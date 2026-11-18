@@ -1,85 +1,65 @@
 package com.flowiee.pms.product.mapper;
 
-import com.flowiee.pms.shared.util.CoreUtils;
-import com.flowiee.pms.product.entity.Product;
+import com.flowiee.pms.product.dto.ProductInventoryDTO;
 import com.flowiee.pms.product.entity.ProductDetail;
 import com.flowiee.pms.product.dto.ProductVariantDTO;
+import com.flowiee.pms.system.dto.CategoryDTO;
 import com.flowiee.pms.system.entity.Category;
 import org.springframework.util.CollectionUtils;
-import org.springframework.util.ObjectUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class ProductVariantConvert {
-    public static List<ProductVariantDTO> entitiesToDTOs(List<ProductDetail> pInput) {
+    public static ProductVariantDTO toDto(ProductDetail pInput) {
+        ProductVariantDTO dto = new ProductVariantDTO();
+        if (pInput == null) {
+            return dto;
+        }
+
+        Category lvSize = pInput.getSize();
+        Category lvColor = pInput.getColor();
+        Category lvFabric = pInput.getFabricType();
+
+        dto.setId(pInput.getId());
+        //dto.setProduct(new ProductDTO(pInput.getProduct().getId()));
+        dto.setProductId(pInput.getProduct().getId());
+        dto.setSku(pInput.getSku());
+        dto.setBarcode(pInput.getBarcode());
+        dto.setVariantCode(pInput.getVariantCode());
+        dto.setVariantName(pInput.getVariantName());
+        if (lvSize != null) dto.setSize(new CategoryDTO(lvSize.getId(), lvSize.getName()));
+        if (lvColor != null) dto.setColor(new CategoryDTO(lvColor.getId(), lvColor.getName()));
+        if (lvFabric != null) dto.setFabricType(new CategoryDTO(lvFabric.getId(), lvFabric.getName()));
+
+        dto.setNote(pInput.getNote());
+        dto.setStatus(pInput.getStatus());
+        dto.setWeight(pInput.getWeight());
+        dto.setPattern(pInput.getPattern());
+        dto.setDimensions(pInput.getDimensions());
+        dto.setHeelHeight(pInput.getHeelHeight());
+        dto.setExpiryDate(pInput.getExpiryDate());
+        dto.setSoleMaterial(pInput.getSoleMaterial());
+        dto.setUvProtection(pInput.getUvProtection());
+        dto.setWarrantyPeriod(pInput.getWarrantyPeriod());
+        dto.setOutOfStockDate(pInput.getOutOfStockDate());
+        dto.setDiscontinuedDate(pInput.getDiscontinuedDate());
+        dto.setIsLimitedEdition(pInput.getIsLimitedEdition());
+        dto.setManufacturingDate(pInput.getManufacturingDate());
+        dto.setIsMachineWashable(pInput.getIsMachineWashable());
+        dto.setStorageInstructions(pInput.getStorageInstructions());
+        dto.setManufacturingCountry(pInput.getManufacturingCountry());
+        dto.setInventory(ProductInventoryDTO.toDto(pInput.getProductInventory()));
+
+        return dto;
+    }
+
+    public static List<ProductVariantDTO> toDTOs(List<ProductDetail> pInput) {
         if (CollectionUtils.isEmpty(pInput)) {
             return new ArrayList<>();
         }
         return pInput.stream()
                 .map(ProductVariantConvert::toDto)
                 .toList();
-    }
-
-    public static ProductVariantDTO toDto(ProductDetail pInput) {
-        if (ObjectUtils.isEmpty(pInput)) {
-            return new ProductVariantDTO();
-        }
-
-        ProductVariantDTO dto = new ProductVariantDTO();
-        dto.setId(pInput.getId());
-        dto.setVariantCode(pInput.getVariantCode());
-        dto.setVariantName(pInput.getVariantName());
-        dto.setStorageQty(pInput.getStorageQty());
-        dto.setSoldQty(pInput.getSoldQty());
-        dto.setLowStockThreshold(pInput.getLowStockThreshold());
-        dto.setStatus(pInput.getStatus());
-
-        Product lvProduct = pInput.getProduct();
-        if (lvProduct != null) {
-            dto.setProductId(lvProduct.getId());
-            Category lvUnit = lvProduct.getUnit();
-            Category lvBrand = lvProduct.getBrand();
-            Category lvProductType = lvProduct.getProductType();
-
-            if (!ObjectUtils.isEmpty(lvProductType)) {
-                dto.setProductTypeId(lvProductType.getId());
-                dto.setProductTypeName(lvProductType.getName());
-            }
-            if (!ObjectUtils.isEmpty(lvBrand)) {
-                dto.setBrandId(lvBrand.getId());
-                dto.setBrandName(lvBrand.getName());
-            }
-            if (!ObjectUtils.isEmpty(lvUnit)) {
-                dto.setUnitId(lvUnit.getId());
-                dto.setUnitName(lvUnit.getName());
-            }
-        }
-
-        Category lvColor = pInput.getColor();
-        if (lvColor != null) {
-            dto.setColorId(lvColor.getId());
-            dto.setColorName(lvColor.getName());
-        }
-
-        Category lvSize = pInput.getSize();
-        if (lvSize != null) {
-            dto.setSizeId(lvSize.getId());
-            dto.setSizeName(lvSize.getName());
-        }
-
-        Category lvFabric = pInput.getFabricType();
-        if (!ObjectUtils.isEmpty(lvFabric)) {
-            dto.setFabricTypeId(lvFabric.getId());
-            dto.setFabricTypeName(lvFabric.getName());
-        }
-
-        dto.setUnitCurrency(null);
-        dto.setDefectiveQty(pInput.getDefectiveQty());
-        dto.setAvailableSalesQty(CoreUtils.coalesce(dto.getStorageQty(), 0) - CoreUtils.coalesce(dto.getReservedQty(), 0) - CoreUtils.coalesce(dto.getDefectiveQty(), 0));
-        dto.setWeight(pInput.getWeight());
-        dto.setNote(pInput.getNote());
-        dto.setStatus(pInput.getStatus());
-        return dto;
     }
 }

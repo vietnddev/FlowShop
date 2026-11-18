@@ -32,7 +32,7 @@ public class ProductDTO extends BaseDTO implements Serializable {
     Boolean isHotTrend;
     String returnPolicy;
     Long variantDefault;
-    String internalNotes;
+    String internalNote;
     SupplierDTO supplier;
     String imageActive;
     Integer stockQty = 0;
@@ -48,6 +48,7 @@ public class ProductDTO extends BaseDTO implements Serializable {
 
     List<ProductVariantDTO> variants;
     List<ProductAttributeDTO> attributes;
+    List<ProductImageDTO> images;
 
     public ProductDTO(Long id) {
         this.id = id;

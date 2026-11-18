@@ -107,7 +107,7 @@ public class OrderItemsServiceImpl implements OrderItemsService {
             if (lvItemQuantity <= 0) {
                 throw new BadRequestException(String.format("The quantity of product %s must greater than zero!", productVariantName));
             }
-            if (lvItemQuantity > productDetail.getAvailableSalesQty()) {
+            if (lvItemQuantity > productDetail.getAvailableQty()) {
                 throw new AppException(ErrorCode.ProductOutOfStock, new Object[]{productVariantName}, null, getClass(), null);
             }
             lvOrderDetailList.add(save(OrderDetail.builder()

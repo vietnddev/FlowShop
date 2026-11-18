@@ -42,6 +42,10 @@ public class CategoryDTO extends BaseDTO implements Serializable {
     private String statusName;
     private String inUse;
 
+    public CategoryDTO(Long id) {
+        this.id = id;
+    }
+
     public CategoryDTO(Long id, String name) {
         this.id = id;
         this.name = name;

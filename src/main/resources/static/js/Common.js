@@ -5,17 +5,6 @@ const mvHostURLCallApi = mvHostURL + '/api/v1';
 //Language to use
 let mvLang = "vi";
 
-//User login info
-const mvCurrentAccountId = '';
-const mvCurrentAccountUsername = '';
-
-//Config product status
-const mvProductStatus = {};
-mvProductStatus["ACT"] = "Đang kinh doanh";
-mvProductStatus["INA"] = "Ngừng kinh doanh";
-mvProductStatus["DIS"] = "Ngừng kinh doanh";
-mvProductStatus["OOS"] = "Hết hàng";
-
 //Config ticket import status
 const mvTicketImportStatus = {};
 mvTicketImportStatus["DRAFT"] = "Nháp";
@@ -409,15 +398,6 @@ function clearSearchSelection(element, defaultOption) {
     }
 }
 
-let convertDateT1 = (dateInput) => {
-    let dateObject = new Date(dateInput);
-    let year = dateObject.getFullYear();
-    let month = dateObject.getMonth() + 1; // Tháng (đánh số từ 0)
-    let day = dateObject.getDate();
-    // Format lại chuỗi ngày tháng thành 'dd/MM/yyyy'
-    return formattedDate = (day < 10 ? '0' : '') + day + '/' + (month < 10 ? '0' : '') + month + '/' + year;
-}
-
 function setupSelectMultiple() {
     $(function () {
         //Initialize Select2 Elements
@@ -450,4 +430,14 @@ function setupSelectMultiple() {
 function setupSearchSelector(element, defaultOption, endPoint) {
     clearSearchSelection(element, defaultOption);
     downloadCategoryForSelection(element, endPoint);
+}
+
+function setButtonLoading(button, isLoading) {
+    if (isLoading) {
+        button.addClass('disabled').css('pointer-events', 'none');
+        button.html(`<span class="spinner-border spinner-border-sm me-1"></span>Processing...`);
+    } else {
+        button.removeClass('disabled').css('pointer-events', '');
+        button.html(button.data('original-text'));
+    }
 }

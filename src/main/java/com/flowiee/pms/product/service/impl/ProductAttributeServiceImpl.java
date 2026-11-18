@@ -57,8 +57,9 @@ public class ProductAttributeServiceImpl extends BaseService<ProductAttribute, P
         lvAttribute.setProduct(new Product(pProductAttribute.getProductId()));
         lvAttribute.setAttributeName(pProductAttribute.getAttributeName());
         lvAttribute.setAttributeValue(pProductAttribute.getAttributeValue());
+        lvAttribute.setNote(pProductAttribute.getNote());
         lvAttribute.setSort(pProductAttribute.getSort());
-        lvAttribute.setStatus(pProductAttribute.getStatus());
+        lvAttribute.setStatus(false);
 
         ProductAttribute lvAttributeCreated = mvEntityRepository.save(lvAttribute);
 
@@ -80,6 +81,7 @@ public class ProductAttributeServiceImpl extends BaseService<ProductAttribute, P
                     attr.setProduct(new Product(pProductId));
                     attr.setAttributeName(dto.getAttributeName());
                     attr.setAttributeValue(dto.getAttributeValue());
+                    attr.setNote(dto.getNote());
                     attr.setSort(dto.getSort());
                     attr.setStatus(false);
                     return attr;
@@ -104,6 +106,7 @@ public class ProductAttributeServiceImpl extends BaseService<ProductAttribute, P
 
         attribute.setAttributeName(pAttribute.getAttributeName());
         attribute.setAttributeValue(pAttribute.getAttributeValue());
+        attribute.setNote(pAttribute.getNote());
         attribute.setSort(pAttribute.getSort());
         ProductAttribute lvAttributeUpdated = mvEntityRepository.save(attribute);
 

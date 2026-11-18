@@ -31,19 +31,25 @@ public interface FileStorageRepository extends JpaRepository<FileStorage, Long> 
     Optional<FileStorage> findProductImageActive(@Param("productId") Long productId,
                                                  @Param("productVariantId") Long productVariantId);
 
-//    @Query("from FileStorage f " +
-//            "where 1=1 " +
-//            "and (:productId is null or (f.product.id in :productId and f.productDetail.id is null)) " +
-//            "and (:productVariantId is null or f.productDetail.id in :productVariantId) " +
-//            "and f.isActive is true " +
-//            "order by f.createdAt")
-//    List<FileStorage> findActiveImage(@Param("productId") List<Long> productId, @Param("productVariantId") List<Long> productVariantId);
-
     @Query("from FileStorage f " +
             "where f.isActive = true " +
             "and f.product.id in (:ids) " +
             "order by f.createdAt")
     List<FileStorage> findProductImageActive(@Param("ids") List<Long> ids);
+
+    @Query("from FileStorage f where f.isActive = true and f.product.id = :id")
+    FileStorage findProductImageActive(@Param("id") Long id);
+
+    @Query("from FileStorage f " +
+            "where f.isActive = true " +
+            "and f.product.id in (:ids) " +
+            "order by f.createdAt")
+    List<FileStorage> findProductImages(@Param("ids") List<Long> ids);
+
+    @Query("from FileStorage i " +
+           "where i.product.id = :productId " +
+           "    and (i.fileType = 'I' or i.fileType is null) order by i.createdAt")
+    List<FileStorage> findProductImages(@Param("productId") Long productId);
 
     @Query("from FileStorage f " +
            "where f.isActive = true " +

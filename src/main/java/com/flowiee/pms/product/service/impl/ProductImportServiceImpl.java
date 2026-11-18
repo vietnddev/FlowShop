@@ -202,7 +202,7 @@ public class ProductImportServiceImpl extends BaseImportService {
             lvPDto.setBrand(new CategoryDTO(p.getBrandId(), null));
             lvPDto.setProductType(new CategoryDTO(p.getProductTypeId(), null));
             lvPDto.setUnit(new CategoryDTO(p.getUnitId(), null));
-            ProductDTO productSaved = productService.save(lvPDto);
+            ProductDTO productSaved = productService.create(lvPDto);
 
             p.getProductVariantTempList().forEach(pv -> {
                 ProductPriceDTO lvPriceDto = new ProductPriceDTO();
@@ -212,7 +212,8 @@ public class ProductImportServiceImpl extends BaseImportService {
                 lvPriceDto.setCostPrice(pv.getCostPrice());
 
                 ProductVariantDTO lvPvDto = new ProductVariantDTO();
-                lvPvDto.setProduct(new ProductDTO(productSaved.getId()));
+                //lvPvDto.setProduct(new ProductDTO(productSaved.getId()));
+                lvPvDto.setProductId(productSaved.getId());
                 lvPvDto.setColorId(pv.getColorId());
                 lvPvDto.setSizeId(pv.getSizeId());
                 lvPvDto.setFabricTypeId(pv.getFabricTypeId());

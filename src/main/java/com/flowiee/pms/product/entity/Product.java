@@ -82,7 +82,7 @@ public class Product extends BaseEntity implements Serializable {
     ProductStatus status;
 
     @Column(name = "notes")
-    String internalNotes;
+    String internalNote;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "supplier_id")
@@ -113,10 +113,6 @@ public class Product extends BaseEntity implements Serializable {
     @OneToMany(mappedBy = "product", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @OnDelete(action = OnDeleteAction.CASCADE)
     List<ProductAttribute> attributeList;
-
-    @JsonIgnore
-    @OneToMany(mappedBy = "product", fetch = FetchType.LAZY)
-    List<ProductDamaged> productDamagedList;
 
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
     List<ProductRelated> ProductRelatedList;

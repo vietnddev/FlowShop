@@ -3,10 +3,7 @@ package com.flowiee.pms.product.dto;
 import com.flowiee.pms.shared.base.BaseDTO;
 import com.flowiee.pms.product.enums.ProductStatus;
 import com.flowiee.pms.system.dto.CategoryDTO;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.io.Serializable;
@@ -14,12 +11,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@NoArgsConstructor
+@Builder
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ProductVariantDTO extends BaseDTO implements Serializable {
-    ProductDTO product;
+    //ProductDTO product;
     String variantCode;
     String variantName;
     CategoryDTO color;
@@ -30,9 +29,11 @@ public class ProductVariantDTO extends BaseDTO implements Serializable {
     Integer availableQty = 0;
     Integer soldQty = 0;
     Integer defectiveQty = 0;
+    Integer reorderLevel = 0;
     String weight;
     String dimensions;
     String sku;
+    String barcode;
     String supplierSku;
     Integer warrantyPeriod;
     String soleMaterial;
@@ -40,7 +41,7 @@ public class ProductVariantDTO extends BaseDTO implements Serializable {
     LocalDate discontinuedDate;
     Boolean isLimitedEdition;
     String pattern;
-    Integer lowStockThreshold;
+    Integer lowStockThreshold;//will be remote
     LocalDateTime outOfStockDate;
     String manufacturingCountry;
     LocalDate manufacturingDate;
@@ -50,7 +51,6 @@ public class ProductVariantDTO extends BaseDTO implements Serializable {
     Boolean isMachineWashable;
     String note;//will be remove
     ProductStatus status;
-    Integer availableSalesQty;
 
     Long productId;
     Long productTypeId;
@@ -71,6 +71,7 @@ public class ProductVariantDTO extends BaseDTO implements Serializable {
     Long storageIdInitStorageQty;
     Long storageIdInitSoldQty;
     ProductPriceDTO price;
+    ProductInventoryDTO inventory;
     String imageSrc;
 
     public ProductVariantDTO(Long id) {

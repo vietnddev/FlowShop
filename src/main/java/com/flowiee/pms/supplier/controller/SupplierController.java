@@ -36,6 +36,12 @@ public class SupplierController extends BaseController {
         }
     }
 
+    @GetMapping("/{id}")
+    @PreAuthorize("@vldModuleSales.readSupplier(true)")
+    public AppResponse<SupplierDTO> findById(@PathVariable("id") Long supplierId) {
+        return AppResponse.success(mvSupplierService.findDtoById(supplierId, true));
+    }
+
     @Operation(summary = "Thêm mới nhà cung cấp")
     @PostMapping("/create")
     @PreAuthorize("@vldModuleSales.insertSupplier(true)")

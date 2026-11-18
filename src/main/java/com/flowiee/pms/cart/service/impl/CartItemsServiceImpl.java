@@ -82,7 +82,7 @@ public class CartItemsServiceImpl extends BaseService<Items, ItemsDTO, CartItems
         Long cartId = cart.getId();
         for (ProductVariantDTO productVrt : productVariantDTOs) {
             Long productVariantId = productVrt.getId();
-            int availableSalesQty = productVrt.getAvailableSalesQty();
+            int availableSalesQty = productVrt.getAvailableQty();
             if (availableSalesQty < 1) {
                 continue;
             }

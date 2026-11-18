@@ -8,4 +8,6 @@ import java.util.List;
 
 public interface SupplierService extends ICurdService<SupplierDTO> {
     Page<SupplierDTO> findAll(Integer pageSize, Integer pageNum, List<Long> igroneIds);
+
+    SupplierDTO findDtoById(Long id, boolean pThrowException);
 }

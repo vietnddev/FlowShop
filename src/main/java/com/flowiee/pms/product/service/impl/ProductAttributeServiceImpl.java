@@ -57,6 +57,7 @@ public class ProductAttributeServiceImpl extends BaseService<ProductAttribute, P
         lvAttribute.setProduct(new Product(pProductAttribute.getProductId()));
         lvAttribute.setAttributeName(pProductAttribute.getAttributeName());
         lvAttribute.setAttributeValue(pProductAttribute.getAttributeValue());
+        lvAttribute.setNote(pProductAttribute.getNote());
         lvAttribute.setSort(pProductAttribute.getSort());
         lvAttribute.setStatus(pProductAttribute.getStatus());
 
@@ -80,6 +81,7 @@ public class ProductAttributeServiceImpl extends BaseService<ProductAttribute, P
                     attr.setProduct(new Product(pProductId));
                     attr.setAttributeName(dto.getAttributeName());
                     attr.setAttributeValue(dto.getAttributeValue());
+                    attr.setNote(dto.getNote());
                     attr.setSort(dto.getSort());
                     attr.setStatus(false);
                     return attr;

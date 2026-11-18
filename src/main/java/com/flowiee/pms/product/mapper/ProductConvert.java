@@ -44,7 +44,7 @@ public class ProductConvert {
         outputEntity.setId(inputDTO.getId());
         outputEntity.setCreatedAt(inputDTO.getCreatedAt());
         outputEntity.setCreatedBy(inputDTO.getCreatedBy());
-        outputEntity.setInternalNotes(inputDTO.getInternalNotes());
+        outputEntity.setInternalNote(inputDTO.getInternalNote());
 
         return outputEntity;
     }
@@ -63,7 +63,7 @@ public class ProductConvert {
             dto.setIsHotTrend(pInput.getIsHotTrend());
             dto.setReturnPolicy(pInput.getReturnPolicy());
             dto.setVariantDefault(pInput.getVariantDefault());
-            dto.setInternalNotes(pInput.getInternalNotes());
+            dto.setInternalNote(pInput.getInternalNote());
             //dto.setGarmentFactory();
             //dto.setSupplier();
             //dto.setStatus(null);
@@ -109,7 +109,7 @@ public class ProductConvert {
             dto.setIsHotTrend(pInput.getIsHotTrend());
             dto.setReturnPolicy(pInput.getReturnPolicy());
             dto.setVariantDefault(pInput.getVariantDefault());
-            dto.setInternalNotes(pInput.getInternalNotes());
+            dto.setInternalNote(pInput.getInternalNote());
             //dto.setGarmentFactory();
             //dto.setSupplier();
             //dto.setStatus(null);

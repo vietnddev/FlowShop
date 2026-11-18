@@ -32,6 +32,9 @@ public class ProductAttribute extends BaseEntity implements Serializable {
     @Column(name = "attribute_value", length = 500)
     String attributeValue;
 
+    @Column(name = "note")
+    String note;
+
     @Column(name = "sort", nullable = false)
     int sort;
 

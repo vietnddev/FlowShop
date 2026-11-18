@@ -10,6 +10,7 @@ public class ProductAttributeDTO extends BaseDTO implements Serializable {
     private Long productId;
     private String attributeName;
     private String attributeValue;
+    private String note;
     private Integer sort;
     private Boolean status;
 }

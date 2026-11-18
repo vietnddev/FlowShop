@@ -48,6 +48,11 @@ public class SupplierServiceImpl extends BaseService<Supplier, SupplierDTO, Supp
     }
 
     @Override
+    public SupplierDTO findDtoById(Long id, boolean pThrowException) {
+        return new SupplierDTO();
+    }
+
+    @Override
     public SupplierDTO save(SupplierDTO pSupplier) {
         pSupplier.setStatus("A");
         return super.save(pSupplier);

@@ -21,4 +21,6 @@ public interface ProductService extends ICurdService<ProductDTO> {
     String updateDescription(Long pProductId, String pDescription);
 
     String generateProductCode(Long pProductTypeId);
+
+    boolean hasBusinessTransaction(Long productId);
 }

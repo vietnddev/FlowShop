@@ -91,21 +91,74 @@
             </div>
             <div class="row col-12 collapse w-100 mt-2 mb-2" id="collapseExample">
                 <th:block th:if="${configSearch.filters != null}">
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="brandFilter"         th:entity="BRAND"          th:if="${configSearch.filters.contains('BRAND')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="productTypeFilter"   th:entity="PRODUCT_TYPE"   th:if="${configSearch.filters.contains('PRODUCT_TYPE')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="colorFilter"         th:entity="COLOR"          th:if="${configSearch.filters.contains('COLOR')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="sizeFilter"          th:entity="SIZE"           th:if="${configSearch.filters.contains('SIZE')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="unitFilter"          th:entity="UNIT"           th:if="${configSearch.filters.contains('UNIT')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="groupCustomerFilter" th:entity="GROUP_CUSTOMER" th:if="${configSearch.filters.contains('GROUP_CUSTOMER')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="shipMethodFilter"    th:entity="SHIP_METHOD"    th:if="${configSearch.filters.contains('SHIP_METHOD')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="orderTypeFilter"     th:entity="ORDERTYPE"      th:if="${configSearch.filters.contains('ORDERTYPE')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="paymentStatusFilter" th:entity="PAYMENT_STATUS" th:if="${configSearch.filters.contains('PAYMENT_STATUS')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="orderStatusFilter"   th:entity="ORDER_STATUS"   th:if="${configSearch.filters.contains('ORDER_STATUS')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="salesChannelFilter"  th:entity="SALES_CHANNEL"  th:if="${configSearch.filters.contains('SALES_CHANNEL')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="paymentMethodFilter" th:entity="PAYMENT_METHOD" th:if="${configSearch.filters.contains('PAYMENT_METHOD')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="branchFilter"        th:entity="BRANCH"         th:if="${configSearch.filters.contains('BRANCH')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col mr-1" id="productStatusFilter" th:entity="PRODUCT_STATUS" th:if="${configSearch.filters.contains('PRODUCT_STATUS')}"></select>
-                    <select class="custom-select custom-select-sm search-selection col"      id="dateFilter"          th:entity="DATE_FILTER"    th:if="${configSearch.filters.contains('DATE_FILTER')}"></select>
+                    <div class="form-group col mr-1" th:entity="BRAND" th:if="${configSearch.filters.contains('BRAND')}">
+                        <label>Brand</label>
+                        <select class="custom-select custom-select-sm search-selection" id="brandFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="PRODUCT_TYPE" th:if="${configSearch.filters.contains('PRODUCT_TYPE')}">
+                        <label>Product type</label>
+                        <select class="custom-select custom-select-sm search-selection" id="productTypeFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="COLOR" th:if="${configSearch.filters.contains('COLOR')}">
+                        <label>Color</label>
+                        <select class="custom-select custom-select-sm search-selection" id="colorFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="SIZE" th:if="${configSearch.filters.contains('SIZE')}">
+                        <label>Size</label>
+                        <select class="custom-select custom-select-sm search-selection" id="sizeFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="UNIT" th:if="${configSearch.filters.contains('UNIT')}">
+                        <label>Unit</label>
+                        <select class="custom-select custom-select-sm search-selection" id="unitFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="GROUP_CUSTOMER" th:if="${configSearch.filters.contains('GROUP_CUSTOMER')}">
+                        <label>Group customer</label>
+                        <select class="custom-select custom-select-sm search-selection" id="groupCustomerFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="SHIP_METHOD" th:if="${configSearch.filters.contains('SHIP_METHOD')}">
+                        <label>Ship method</label>
+                        <select class="custom-select custom-select-sm search-selection" id="shipMethodFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="ORDERTYPE" th:if="${configSearch.filters.contains('ORDERTYPE')}">
+                        <label>Order type</label>
+                        <select class="custom-select custom-select-sm search-selection" id="orderTypeFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="PAYMENT_STATUS" th:if="${configSearch.filters.contains('PAYMENT_STATUS')}">
+                        <label>Payment status</label>
+                        <select class="custom-select custom-select-sm search-selection" id="paymentStatusFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="ORDER_STATUS" th:if="${configSearch.filters.contains('ORDER_STATUS')}">
+                        <label>Order status</label>
+                        <select class="custom-select custom-select-sm search-selection" id="orderStatusFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="SALES_CHANNEL" th:if="${configSearch.filters.contains('SALES_CHANNEL')}">
+                        <label>Sales channel</label>
+                        <select class="custom-select custom-select-sm search-selection" id="salesChannelFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="PAYMENT_METHOD" th:if="${configSearch.filters.contains('PAYMENT_METHOD')}">
+                        <label>Payment method</label>
+                        <select class="custom-select custom-select-sm search-selection" id="paymentMethodFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="BRANCH" th:if="${configSearch.filters.contains('BRANCH')}">
+                        <label>Branch</label>
+                        <select class="custom-select custom-select-sm search-selection" id="branchFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:entity="PRODUCT_STATUS" th:if="${configSearch.filters.contains('PRODUCT_STATUS')}">
+                        <label>Product status</label>
+                        <select class="custom-select custom-select-sm search-selection" id="productStatusFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:if="${configSearch.filters.contains('DATE_FILTER')}">
+                        <label>Time ranges</label>
+                        <select class="custom-select custom-select-sm search-selection" id="dateFilter"></select>
+                    </div>
+                    <div class="form-group col mr-1" th:if="${configSearch.filters.contains('FROM_DATE')}">
+                        <label>From date</label>
+                        <input type="date" class="form-control" id="fromDateFilter">
+                    </div>
+                    <div class="form-group col mr-1" th:if="${configSearch.filters.contains('TO_DATE')}">
+                        <label>To date</label>
+                        <input type="date" class="form-control" id="toDateFilter">
+                    </div>
                 </th:block>
             </div>
         </div>

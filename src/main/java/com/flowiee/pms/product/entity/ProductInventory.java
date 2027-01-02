@@ -2,6 +2,7 @@ package com.flowiee.pms.product.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.flowiee.pms.inventory.entity.Storage;
 import com.flowiee.pms.shared.base.BaseEntity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -23,6 +24,10 @@ public class ProductInventory extends BaseEntity implements Serializable {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "product_variant_id", nullable = false, unique = true)
     ProductDetail variant;
+
+    @ManyToOne
+    @JoinColumn(name = "warehouse_id")
+    Storage warehouse;
 
     @Column(name = "on_hand_quantity", nullable = false)
     Integer onHandQuantity = 0; //hàng đang có trong kho

@@ -3,6 +3,8 @@ package com.flowiee.pms.product.repository;
 import com.flowiee.pms.product.dto.ProductInventorySummaryDTO;
 import com.flowiee.pms.product.entity.ProductInventory;
 import com.flowiee.pms.shared.base.BaseRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +16,9 @@ import java.util.Optional;
 
 @Repository
 public interface ProductInventoryRepository extends BaseRepository<ProductInventory, Long> {
+    @Query("from ProductInventory i where (i.variant.deletedAt is null and i.variant.deletedBy is null)")
+    Page<ProductInventory> findAll(Pageable pageable);
+
     Optional<ProductInventory> findByVariantId(Long variantId);
 
     boolean existsByVariantId(Long variantId);

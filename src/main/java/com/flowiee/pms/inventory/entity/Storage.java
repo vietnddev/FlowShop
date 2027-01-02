@@ -2,6 +2,7 @@ package com.flowiee.pms.inventory.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.flowiee.pms.product.entity.ProductInventory;
 import com.flowiee.pms.shared.base.BaseEntity;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -50,6 +51,10 @@ public class Storage extends BaseEntity implements Serializable {
 
     @Column(name = "status", nullable = false)
     String status;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)
+    List<ProductInventory> productInventoryItemList;
 
     @JsonIgnore
     @OneToMany(mappedBy = "warehouse", fetch = FetchType.LAZY)

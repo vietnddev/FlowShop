@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface StorageRepository extends BaseRepository<Storage, Long> {
     @Query(value = "select * from vw_storage_items " +
@@ -18,4 +20,7 @@ public interface StorageRepository extends BaseRepository<Storage, Long> {
     Page<Object[]> findAllItems(@Param("searchText") String searchText, @Param("storageId") Long storageId, Pageable pageable);
 
     Storage findByCode(String code);
+
+    @Query("from Storage s where s.isDefault is true")
+    Optional<Storage> findDefaultWarehouse();
 }

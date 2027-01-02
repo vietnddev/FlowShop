@@ -25,6 +25,18 @@ import java.util.List;
 public class TransactionGoodsController extends BaseController {
     private final TransactionGoodsService transactionGoodsService;
 
+    @GetMapping
+    @PreAuthorize("@vldModuleSales.importGoods(true)")
+    public AppResponse<List<TransactionGoodsDTO>> getTransactions(@RequestParam(value = "pageSize", defaultValue = Constants.DEFAULT_PSIZE) int pageSize,
+                                                                  @RequestParam(value = "pageNum", defaultValue = Constants.DEFAULT_PNUM) int pageNum,
+                                                                  @RequestParam(value = "storageId", required = false) Long warehouseId) {
+        return AppResponse.paged(transactionGoodsService.getTransactionGoods(TransactionGoodsReq.builder()
+                .pageNum(pageNum - 1)
+                .pageSize(pageSize)
+                .warehouse(new StorageDTO(warehouseId))
+                .build()));
+    }
+
     @GetMapping("/{tranType}")
     @PreAuthorize("@vldModuleSales.importGoods(true)")
     public AppResponse<List<TransactionGoodsDTO>> getTransactions(@PathVariable("tranType") String pTranType,

@@ -12,6 +12,8 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface TransactionGoodsService {
+    Page<TransactionGoodsDTO> getTransactionGoods(TransactionGoodsReq pReq);
+
     //Bases
     Page<TransactionGoodsDTO> getTransactionGoods(TransactionGoodsType pTranType, TransactionGoodsReq pReq);
 

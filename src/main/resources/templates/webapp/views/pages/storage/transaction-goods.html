@@ -3,7 +3,7 @@
 
 <div th:replace="~{header :: stylesheets(title='Transaction import goods')}"></div>
 
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed sidebar-collapse">
     <div class="wrapper">
         <div th:replace="~{header :: header}"></div>
 
@@ -21,9 +21,11 @@
                                 <div class="card-header">
                                     <div class="row justify-content-between">
                                         <div class="col-4" style="display: flex; align-items: center">
-                                            <h3 class="card-title"><strong>NHẬP HÀNG HÓA</strong></h3>
+                                            <h3 class="card-title"><strong>Transaction Goods</strong></h3>
                                         </div>
-                                        <div class="col-4 text-right"></div>
+                                        <div class="col-4 text-right">
+                                            <a th:href="@{/stg/transaction-goods/add}" class="btn btn-sm btn-info mr-2"><i class="fa-solid fa-circle-plus"></i>Create transaction</a>
+                                        </div>
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
@@ -31,12 +33,15 @@
                                         <thead>
                                             <tr>
                                                 <th>STT</th>
+                                                <th>Transaction Date</th>
+                                                <th>Type</th>
                                                 <th>Kho</th>
                                                 <th>Tiêu đề</th>
-                                                <th>Số lượng</th>
-                                                <th>Giá trị</th>
+                                                <th>Total Items</th>
+                                                <th>Total Amount</th>
                                                 <th>Người nhập</th>
                                                 <th>Thời gian nhập</th>
+                                                <th>Supplier</th>
                                                 <th>Ghi chú</th>
                                                 <th>Trạng thái</th>
                                             </tr>
@@ -64,15 +69,13 @@
     </div>
 
     <script th:inline="javascript">
-        let mvTransactionType = '' + [[${thTransactionType}]] + '';
-
         $(document).ready(function () {
             loadTransactions(getPageSize(), getPageNum());
             updateTableContentWhenOnClickPagination(loadTransactions);
         });
 
         function loadTransactions(pageSize, pageNum) {
-            let apiURL = `${mvHostURLCallApi}/stg/transaction-goods/${mvTransactionType}`;
+            let apiURL = `${mvHostURLCallApi}/stg/transaction-goods`;
             let params = {pageSize: pageSize, pageNum: pageNum}
             $.get(apiURL, params, function (response) {
                 if (response.status === "OK") {
@@ -87,14 +90,17 @@
                         contentTable.append(`
                             <tr>
                                 <td>${(((pageNum - 1) * pageSize + 1) + index)}</td>
+                                <td>${d.createdAt}</td>
+                                <td>${renderTransactionType(d.transactionType)}</td>
                                 <td>${d.warehouse.name}</td>
-                                <td><a href="/stg/transaction-goods/${mvTransactionType}/${d.id}">${d.title}</td>
+                                <td><a href="/stg/transaction-goods/${d.id}">${d.title}</td>
                                 <td>${d.totalItems}</td>
                                 <td>${formatCurrency(0)}</td>
                                 <td>${d.createdStaff}</td>
                                 <td>${d.createdAt}</td>
+                                <td>${d.supplier}</td>
                                 <td>${d.description}</td>
-                                <td>${d.transactionStatus}</td>
+                                <td>${renderTransactionStatus(d.transactionStatus)}</td>
                             </tr>
                         `);
                     });
@@ -102,6 +108,25 @@
             }).fail(function () {
                 showErrorModal("Could not connect to the server");
             });
+        }
+
+        function renderTransactionType(type) {
+            const badges = {
+                IMPORT: '<span class="badge badge-success">Goods Receipt</span>',
+                EXPORT: '<span class="badge badge-primary">Goods Issue</span>'
+            };
+            return badges[type] ?? '';
+        }
+
+        function renderTransactionStatus(status) {
+            const badges = {
+                DRAFT: '<span class="badge badge-secondary">Draft</span>',
+                PENDING: '<span class="badge badge-warning">Pending</span>',
+                APPROVED: '<span class="badge badge-success">Approved</span>',
+                CANCELLED: '<span class="badge badge-danger">Cancelled</span>'
+            };
+
+            return badges[status] ?? '';
         }
     </script>
 </body>

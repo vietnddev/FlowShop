@@ -72,6 +72,11 @@ public class TransactionGoodsServiceImpl extends BaseService<TransactionGoods, T
     }
 
     @Override
+    public Page<TransactionGoodsDTO> getTransactionGoods(TransactionGoodsReq pReq) {
+        return getTransactionGoods(null, pReq);
+    }
+
+    @Override
     public Page<TransactionGoodsDTO> getTransactionGoods(TransactionGoodsType pTranType, TransactionGoodsReq pRequest) {
         Pageable lvPageable = getPageable(pRequest.getPageNum(), pRequest.getPageSize(), Sort.by("id").descending());
         Long lvWarehouseId = pRequest.getWarehouse() != null ? pRequest.getWarehouse().getId() : null;

@@ -52,6 +52,7 @@ public class TransactionGoodsDTO {
     private List<TransactionGoodsItemDTO> items;
     private List<FileStorage> uploadedImagesImportList;
     private List<FileStorage> uploadedImagesExportList;
+    private Object supplier;
 
     public static TransactionGoodsDTO toDto(TransactionGoods pInput) {
         if (pInput == null) {

@@ -1,6 +1,8 @@
 package com.flowiee.pms.inventory.service.impl;
 
 import com.flowiee.pms.inventory.entity.Storage;
+import com.flowiee.pms.product.entity.ProductInventory;
+import com.flowiee.pms.product.repository.ProductInventoryRepository;
 import com.flowiee.pms.shared.exception.AppException;
 import com.flowiee.pms.shared.exception.BadRequestException;
 import com.flowiee.pms.shared.exception.EntityNotFoundException;
@@ -31,10 +33,12 @@ import java.util.*;
 public class StorageServiceImpl extends BaseService<Storage, StorageDTO, StorageRepository> implements StorageService {
     private final Logger LOG = LoggerFactory.getLogger(getClass());
     private final SystemLogService systemLogService;
+    private final ProductInventoryRepository productInventoryRepository;
 
-    public StorageServiceImpl(StorageRepository pEntityRepository, SystemLogService systemLogService) {
+    public StorageServiceImpl(StorageRepository pEntityRepository, SystemLogService systemLogService, ProductInventoryRepository productInventoryRepository) {
         super(Storage.class, StorageDTO.class, pEntityRepository);
         this.systemLogService = systemLogService;
+        this.productInventoryRepository = productInventoryRepository;
     }
 
     @Override
@@ -51,33 +55,26 @@ public class StorageServiceImpl extends BaseService<Storage, StorageDTO, Storage
             throw new BadRequestException("Storage not found");
 
         Pageable pageable = getPageable(pageNum, pageSize);
-        Page<Object[]> storageItemsRawData = mvEntityRepository.findAllItems(searchText, storageId, pageable);
+
         List<StorageItems> storageItems = new ArrayList<>();
-        DateTimeFormatter formatter = new DateTimeFormatterBuilder()
-                .appendPattern("yyyy-MM-dd HH:mm:ss")
-                .optionalStart()
-                .appendFraction(ChronoField.NANO_OF_SECOND, 1, 9, true)
-                .optionalEnd()
-                .toFormatter();
+        Page<ProductInventory> lvPageItems = productInventoryRepository.findAll(pageable);
 
-        for (Object[] object : storageItemsRawData) {
+        lvPageItems.getContent().forEach(productInventory -> {
             StorageItems s = StorageItems.builder()
-                    .storageId(storageId)
-                    .isProduct(object[0].toString())
-                    .itemId(Long.parseLong(object[1].toString()))
-                    .itemImageSrc(object[2] != null ? object[2].toString() : null)
-                    .itemName(object[3].toString())
-                    .itemType(object[4] != null ? object[4].toString() : "")
-                    .itemBrand(object[5] != null ? object[5].toString() : "")
+                    .storageId(null)
+                    .isProduct("Y")
+                    .itemId(productInventory.getVariant().getId())
+                    .itemImageSrc(null)
+                    .itemName(productInventory.getVariant().getVariantName())
+                    .itemType(null)
+                    .itemBrand(productInventory.getVariant().getProduct().getBrand().getName())
+                    .firstImportTime(null)
+                    .lastImportTime(null)
                     .build();
-            if (object[6] != null) s.setItemStorageQty(Integer.parseInt(String.valueOf(object[6])));
-            if (object[7] != null) s.setItemSalesAvailableQty(Integer.parseInt(String.valueOf(object[7])));
-            if (object[8] != null) s.setFirstImportTime(LocalDateTime.parse(Objects.toString(object[8]), formatter));
-            if (object[9] != null) s.setLastImportTime(LocalDateTime.parse(Objects.toString(object[9]), formatter));
             storageItems.add(s);
-        }
+        });
 
-        return new PageImpl<>(storageItems, pageable, storageItemsRawData.getTotalElements());
+        return new PageImpl<>(storageItems, pageable, lvPageItems.getTotalElements());
     }
 
     @Override

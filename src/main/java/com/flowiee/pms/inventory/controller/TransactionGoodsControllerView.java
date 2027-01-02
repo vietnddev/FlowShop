@@ -10,6 +10,7 @@ import com.flowiee.pms.inventory.service.TransactionGoodsService;
 import com.flowiee.pms.supplier.dto.SupplierDTO;
 import com.flowiee.pms.supplier.service.SupplierService;
 import com.flowiee.pms.system.dto.AccountDTO;
+import com.flowiee.pms.system.enums.CATEGORY;
 import com.flowiee.pms.system.service.AccountService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -49,38 +50,22 @@ public class TransactionGoodsControllerView extends BaseController {
         return modelAndView;
     }
 
-    @GetMapping("/{tranType}/{id}")
+    @GetMapping
     @PreAuthorize("@vldModuleSales.importGoods(true)")
-    public ModelAndView displayImportTransactionDetail(@PathVariable("tranType") String pTranType, @PathVariable("id") Long pTranId) {
+    public ModelAndView allTransactionGoods() {
+        setupSearchTool(true, List.of());
+        return baseView(new ModelAndView(Pages.STG_TRANS_GOODS.getTemplate()));
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("@vldModuleSales.importGoods(true)")
+    public ModelAndView displayImportTransactionDetail(@PathVariable("id") Long pTranId) {
         TransactionGoodsDTO lvTransactionGoods = transactionGoodsService.findDtoById(pTranId, false);
         if (lvTransactionGoods == null) {
             throw new ResourceNotFoundException("Transaction goods invalid!", null, null, true);
         }
 
-        TransactionGoodsType lvRequestTranType;
-        try {
-            lvRequestTranType = TransactionGoodsType.fromStr(pTranType);
-        } catch (IllegalArgumentException e) {
-            throw new ResourceNotFoundException("Transaction type invalid!", null, null, true);
-        }
-
-        TransactionGoodsType lvTranType = lvTransactionGoods.getTransactionType();
-        ModelAndView modelAndView = new ModelAndView();
-
-        switch (lvRequestTranType) {
-            case IMPORT -> {
-                if (!TransactionGoodsType.IMPORT.equals(lvTranType)) {
-                    throw new ResourceNotFoundException("Transaction import goods invalid!", null, null, true);
-                }
-                modelAndView.setViewName(Pages.STG_TRANS_GOODS_DETAIL.getTemplate());
-            }
-            case EXPORT -> {
-                if (!TransactionGoodsType.EXPORT.equals(lvTranType)) {
-                    throw new ResourceNotFoundException("Transaction export goods invalid!", null, null, true);
-                }
-                modelAndView.setViewName(Pages.STG_TRANS_GOODS_DETAIL.getTemplate());
-            }
-        }
+        ModelAndView modelAndView = new ModelAndView(Pages.STG_TRANS_GOODS_DETAIL.getTemplate());
 
         List<SupplierDTO> suppliers = supplierService.findAll(-1, -1, List.of()).getContent();
         List<AccountDTO> staffs = accountService.find();
